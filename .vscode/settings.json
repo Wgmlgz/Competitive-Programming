@@ -1,0 +1,8 @@
+{
+  "code-runner.executorMap": {
+    "go": "go run -ldflags \"-X main.RunEnv=local\" \"$file\"",
+  },
+  "[go]": {
+    "editor.foldingStrategy": "indentation"
+  },
+}
