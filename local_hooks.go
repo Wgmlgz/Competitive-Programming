@@ -11,6 +11,7 @@ import (
 	"go/token"
 	"os"
 	"runtime"
+	"sync/atomic"
 	"time"
 )
 
@@ -30,17 +31,21 @@ const (
 )
 
 const (
-	BRCOLOR = Green
-	MCOLOR  = White
+	BRCOLOR  = Green
+	MCOLOR   = White
 	KEYCOLOR = Blue
 )
 
-var startTime time.Time
+var (
+	startTime     time.Time
+	peakHeapBytes atomic.Uint64
+)
 
 func init() {
 	RunEnv = "local"
 	Dbg = dbg
 	startTime = time.Now()
+	startMemSampler()
 	BeforeTest = beforeTest
 	AfterAll = afterAll
 }
@@ -50,7 +55,52 @@ func beforeTest(i int) {
 }
 
 func afterAll() {
-	fmt.Fprintf(os.Stderr, "%sgg %.6f %s\n", Red, time.Since(startTime).Seconds(), Reset)
+	var mem runtime.MemStats
+	runtime.ReadMemStats(&mem)
+	recordPeakHeap(mem.HeapAlloc)
+
+	fmt.Fprintf(
+		os.Stderr,
+		"%sgg %.6f mem %.2f MB peak %.2f MB sys %.2f MB%s\n",
+		Red,
+		time.Since(startTime).Seconds(),
+		bytesToMB(mem.HeapAlloc),
+		bytesToMB(peakHeapBytes.Load()),
+		bytesToMB(mem.Sys),
+		Reset,
+	)
+}
+
+func startMemSampler() {
+	recordCurrentHeap()
+
+	go func() {
+		ticker := time.NewTicker(time.Millisecond)
+		defer ticker.Stop()
+
+		for range ticker.C {
+			recordCurrentHeap()
+		}
+	}()
+}
+
+func recordCurrentHeap() {
+	var mem runtime.MemStats
+	runtime.ReadMemStats(&mem)
+	recordPeakHeap(mem.HeapAlloc)
+}
+
+func recordPeakHeap(heapAlloc uint64) {
+	for {
+		prev := peakHeapBytes.Load()
+		if heapAlloc <= prev || peakHeapBytes.CompareAndSwap(prev, heapAlloc) {
+			return
+		}
+	}
+}
+
+func bytesToMB(b uint64) float64 {
+	return float64(b) / 1024 / 1024
 }
 
 func dbg(vals ...any) {

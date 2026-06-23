@@ -1,0 +1,13 @@
+version: "3"
+
+tasks:
+  default:
+    cmds:
+      - task: run
+
+  run:
+    desc: Run the Go solution locally
+    env:
+      GO111MODULE: "off"
+    cmds:
+      - go run -tags local .

@@ -8,6 +8,7 @@ import (
 )
 
 // region template
+type Int = int64
 
 var RunEnv = "judge"
 
@@ -18,8 +19,6 @@ func IsLocal() bool {
 var Dbg = func(vals ...any) {}
 var BeforeTest = func(int) {}
 var AfterAll = func() {}
-
-type Int = int64
 
 func ri(r io.Reader) Int {
 	var t Int
