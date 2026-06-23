@@ -1,7 +1,10 @@
 {
   "code-runner.executorMap": {
-    "go": "go run -ldflags \"-X main.RunEnv=local\" \"$file\"",
+    "go": "GO111MODULE=off go run -tags local . #",
   },
+  "code-runner.showExecutionMessage": false,
+  "code-runner.customCommand": "echo Hello",
+  "go.buildTags": "local",
   "[go]": {
     "editor.foldingStrategy": "indentation"
   },

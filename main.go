@@ -15,6 +15,10 @@ func IsLocal() bool {
 	return RunEnv == "local"
 }
 
+var Dbg = func(vals ...any) {}
+var BeforeTest = func(int) {}
+var AfterAll = func() {}
+
 type Int = int64
 
 func ri(r io.Reader) Int {
@@ -81,6 +85,16 @@ func If[T any](condition bool, a, b T) T {
 	return b
 }
 
+func Count[T comparable](slice []T, target T) int {
+	count := 0
+	for _, v := range slice {
+		if v == target {
+			count++
+		}
+	}
+	return count
+}
+
 func main() {
 	var r io.Reader
 
@@ -96,9 +110,12 @@ func main() {
 		r = os.Stdin
 	}
 
-	for range ri(r) {
+	t := ri(r)
+	for i := Int(1); i <= t; i++ {
+		BeforeTest(int(i))
 		solve(r)
 	}
+	AfterAll()
 }
 
 // endregion
